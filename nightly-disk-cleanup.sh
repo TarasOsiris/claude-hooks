@@ -16,7 +16,7 @@ mkdir -p "$(dirname "$LOG")"
 log() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
 free_gb() { df -g /System/Volumes/Data | awk 'NR==2{print $4}'; }
 L="$HOME/Library"; AS="$L/Application Support"
-ROOTS=(); for r in "$HOME/repo" "$HOME/Developer" "$HOME/Projects" "$HOME/projects" "$HOME/code" "$HOME/src" "$HOME/dev" "$HOME/work" "$HOME/.t3/worktrees"; do [ -d "$r" ] && ROOTS+=("$r"); done
+ROOTS=(); for r in "$HOME/repo" "$HOME/Documents/repo" "$HOME/Documents/Projects" "$HOME/Documents/GitHub" "$HOME/Developer" "$HOME/Projects" "$HOME/projects" "$HOME/code" "$HOME/src" "$HOME/dev" "$HOME/work" "$HOME/.t3/worktrees"; do [ -d "$r" ] && ROOTS+=("$r"); done
 
 # ---- 1. Is anything else working? ------------------------------------------------------
 busy=$(pgrep -fl 'xcodebuild|swift-build|GradleDaemon|gradlew|appium|scripts/t\.sh|ffmpeg|simctl io .* recordVideo|npm (install|ci)|pnpm install|brew (install|upgrade)|qemu-system' | grep -v nightly-disk-cleanup | head -5)

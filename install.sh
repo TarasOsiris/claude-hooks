@@ -10,8 +10,15 @@ here="$(cd "$(dirname "$0")" && pwd)"
 hooks="$HOME/.claude/hooks"
 settings="$HOME/.claude/settings.json"
 
-[ -f "$hooks/telegram.env" ] || { echo "missing $hooks/telegram.env" >&2; exit 1; }
 mkdir -p "$hooks"
+# Disk cleanup (needs no secrets): nightly-disk-cleanup.sh is run ~04:00 by a T3 scheduled task,
+# captionsbro-cache-cleanup.sh by the Stop/SessionEnd hooks below.
+for f in nightly-disk-cleanup.sh captionsbro-cache-cleanup.sh; do
+  cp "$here/$f" "$hooks/$f"; chmod +x "$hooks/$f"
+done
+echo "disk cleanup scripts installed in $hooks"
+
+[ -f "$hooks/telegram.env" ] || { echo "missing $hooks/telegram.env" >&2; exit 1; }
 for f in telegram-images.py telegram-replies.py; do
   [ -f "$hooks/$f" ] && cp "$hooks/$f" "$hooks/$f.bak"
   cp "$here/$f" "$hooks/$f"
@@ -23,6 +30,7 @@ import json, os, sys
 path = sys.argv[1]
 settings = json.load(open(path)) if os.path.exists(path) else {}
 hooks = settings.setdefault("hooks", {})
+CLEAN = "(nohup ~/.claude/hooks/captionsbro-cache-cleanup.sh >/dev/null 2>&1 &)"
 wanted = {
     "PostToolUse": [
         {"type": "command", "command": "python3 ~/.claude/hooks/telegram-images.py"},
@@ -31,6 +39,10 @@ wanted = {
     "Stop": [
         {"type": "command", "command": "python3 ~/.claude/hooks/telegram-replies.py stop",
          "asyncRewake": True},
+        {"type": "command", "command": CLEAN},
+    ],
+    "SessionEnd": [
+        {"type": "command", "command": CLEAN},
     ],
 }
 for event, entries in wanted.items():

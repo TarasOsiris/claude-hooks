@@ -19,7 +19,9 @@ L="$HOME/Library"; AS="$L/Application Support"
 ROOTS=(); for r in "$HOME/repo" "$HOME/Documents/repo" "$HOME/Documents/Projects" "$HOME/Documents/GitHub" "$HOME/Developer" "$HOME/Projects" "$HOME/projects" "$HOME/code" "$HOME/src" "$HOME/dev" "$HOME/work" "$HOME/.t3/worktrees"; do [ -d "$r" ] && ROOTS+=("$r"); done
 
 # ---- 1. Is anything else working? ------------------------------------------------------
-busy=$(pgrep -fl 'xcodebuild|swift-build|GradleDaemon|gradlew|appium|scripts/t\.sh|ffmpeg|simctl io .* recordVideo|npm (install|ci)|pnpm install|brew (install|upgrade)|qemu-system' | grep -v nightly-disk-cleanup | head -5)
+busy=$(pgrep -fl 'xcodebuild|swift-build|GradleDaemon|gradlew|appium|scripts/t\.sh|ffmpeg|simctl io .* recordVideo|npm (install|ci)|pnpm install|brew (install|upgrade)' | grep -v nightly-disk-cleanup | grep -v -- '-tune zerolatency' | head -5)
+# Not busy: an emulator kept running (step 6 skips running AVDs) and the ffmpeg that streams its
+# screen to T3's Device panel (expo-device-hub: rawvideo from pipe:0, -tune zerolatency).
 recent=$(find "$HOME/.claude/projects" "$HOME/.codex/sessions" -type f -name '*.jsonl' -mmin -20 2>/dev/null | grep -vi nightly | head -3)
 case "${1:-}" in
   --check) if [ -n "$busy$recent" ]; then echo "BUSY"; echo "$busy"; echo "$recent"; exit 3; else echo "IDLE"; exit 0; fi ;;
